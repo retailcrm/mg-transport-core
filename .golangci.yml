@@ -16,6 +16,7 @@ linters:
     - copyloopvar
     - dogsled
     - dupl
+    - durationcheck
     - errcheck
     - errorlint
     - exhaustive
@@ -33,9 +34,11 @@ linters:
     - misspell
     - mnd
     - nestif
+    - noctx
     - prealloc
     - predeclared
     - revive
+    - rowserrcheck
     - sqlclosecheck
     - staticcheck
     - testifylint
@@ -47,18 +50,18 @@ linters:
     dogsled:
       max-blank-identifiers: 3
     dupl:
-      threshold: 200
+      threshold: 150
     errorlint:
       errorf: true
     exhaustive:
       default-signifies-exhaustive: false
     funlen:
       lines: 65
-      statements: 50
+      statements: 40
     gocognit:
-      min-complexity: 25
+      min-complexity: 15
     gocyclo:
-      min-complexity: 25
+      min-complexity: 10
     govet:
       disable-all: true
       enable:
@@ -141,7 +144,7 @@ linters:
     misspell:
       locale: US
     nestif:
-      min-complexity: 5
+      min-complexity: 3
     unparam:
       check-exported: false
     whitespace:
@@ -150,29 +153,8 @@ linters:
   exclusions:
     generated: lax
     presets:
-      - comments
       - common-false-positives
-      - legacy
       - std-error-handling
-    rules:
-      - path: _test\.go
-        linters:
-          - bodyclose
-          - dupl
-          - errcheck
-          - funlen
-          - gocognit
-          - goconst
-          - gocyclo
-          - godot
-          - ineffassign
-          - lll
-          - makezero
-          - misspell
-          - mnd
-          - sqlclosecheck
-          - unused
-          - whitespace
     paths:
       - third_party$
       - builtin$
@@ -181,7 +163,6 @@ linters:
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
-  fix: true
 
 severity:
   default: error

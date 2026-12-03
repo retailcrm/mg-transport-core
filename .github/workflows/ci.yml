@@ -19,16 +19,36 @@ jobs:
     steps:
       - name: Check out code into the Go module directory
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Set up stable Go version
         uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
       - name: Get dependencies
-        run: go mod tidy
-      # golangci-lint v2.12.2 is built with Go 1.26 and cannot load Go 1.27 packages.
-      # Restore the full lint action once golangci-lint publishes Go 1.27 support.
+        run: go mod download
+      - name: Install golangci-lint
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.13.1
+      - name: Validate lint configuration
+        run: golangci-lint config verify
       - name: Run Go static analysis
         run: go vet ./...
+      - name: Run golangci-lint
+        if: ${{ !cancelled() }}
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          golangci-lint run
+          --new-from-merge-base="$PR_BASE_SHA"
+          --output.text.path=stdout
+          --output.code-climate.path=code-quality-report.json
+          ./...
+      - name: Upload code quality report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-quality-report
+          path: code-quality-report.json
   tests:
     name: Tests
     runs-on: ubuntu-latest
